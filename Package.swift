@@ -28,7 +28,7 @@ let package = Package(
             branch: "main"
         ),
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
-        .package(url: "https://github.com/rule-codes/async-stream", branch: "main"),
+        .package(url: "https://github.com/rule-codes/async", branch: "main", traits: ["Clock"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
         .package(url: "https://github.com/rule-codes/coder", branch: "main", traits: ["Carrier", "Map"]),
         .package(url: "https://github.com/rule-codes/ratio", branch: "main", traits: ["Bit", "Ordinal", "Difference"]),
@@ -54,7 +54,7 @@ let package = Package(
                     package: "ownership-shared"
                 ),
                 .product(name: "W3C XML", package: "w3c-xml"),
-                .product(name: "Async Stream", package: "async-stream"),
+                .product(name: "Async Stream", package: "async"),
             ]
         ),
         .testTarget(
