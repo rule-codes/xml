@@ -19,14 +19,7 @@ let package = Package(
             url: "https://github.com/rule-codes/array",
             branch: "main"
         ),
-        .package(
-            url: "https://github.com/rule-codes/buffer-linear",
-            branch: "main"
-        ),
-        .package(
-            url: "https://github.com/rule-codes/ownership-shared",
-            branch: "main"
-        ),
+        .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Shared"]),
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
         .package(url: "https://github.com/rule-codes/async", branch: "main", traits: ["Clock"]),
         .package(url: "https://github.com/rule-codes/ascii", branch: "main", traits: ["Coder", "Parser", "Serializer"]),
@@ -41,18 +34,8 @@ let package = Package(
             name: "XML",
             dependencies: [
                 .product(name: "Array", package: "array"),
-                .product(
-                    name: "Buffer Linear Primitive",
-                    package: "buffer-linear"
-                ),
-                .product(
-                    name: "Buffer Linear",
-                    package: "buffer-linear"
-                ),
-                .product(
-                    name: "Ownership Shared Primitive",
-                    package: "ownership-shared"
-                ),
+                .product(name: "Buffer Linear", package: "buffer"),
+                .product(name: "Buffer Shared", package: "buffer"),
                 .product(name: "W3C XML", package: "w3c-xml"),
                 .product(name: "Async Stream", package: "async"),
             ]
