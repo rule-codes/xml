@@ -1,6 +1,7 @@
 internal import Array
 internal import Buffer_Linear
 internal import Buffer_Shared
+public import Ordinal
 import W3C_XML
 
 @dynamicMemberLookup
@@ -99,13 +100,23 @@ extension XML {
         raw.child(name).map(Self.init) ?? .null
     }
 
+    /// The child at `position`, counted from zero, or `XML.null` when there is none.
     @inlinable
-    public subscript(index: Int) -> XML {
+    public subscript(position: Ordinal) -> XML {
         let allChildren = raw.children
+        let index = Int(bitPattern: position)
         guard index >= 0 && index < allChildren.count else {
             return .null
         }
         return XML(allChildren[index])
+    }
+
+    @available(*, deprecated, message: "use subscript(_: Ordinal)")
+    @_disfavoredOverload
+    @inlinable
+    public subscript(index: some BinaryInteger) -> XML {
+        guard index >= 0 else { return .null }
+        return self[Ordinal(UInt(clamping: index))]
     }
 }
 

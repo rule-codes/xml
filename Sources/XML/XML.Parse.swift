@@ -1,6 +1,7 @@
 internal import Array
 internal import Buffer_Linear
 internal import Buffer_Shared
+public import Cardinal
 import W3C_XML
 
 extension XML {
@@ -43,16 +44,28 @@ extension XML.Parse {
 extension XML.Parse {
 
     @inlinable
-    public func prepared(maxDepth: Int = 10000) -> XML.Prepared {
-        XML.Prepared(maxDepth: maxDepth)
+    public func prepared(maxDepth: Cardinal = 10000) -> XML.Prepared {
+        XML.Prepared(maxDepth: Int(clamping: maxDepth))
+    }
+
+    @available(*, deprecated, message: "rewrite: prepared(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @inlinable
+    public func prepared(maxDepth: some BinaryInteger) -> XML.Prepared {
+        prepared(maxDepth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 
 extension XML.Parse {
 
     @inlinable
-    public func located(maxDepth: Int = 10000) -> XML.Located {
-        XML.Located(maxDepth: maxDepth)
+    public func located(maxDepth: Cardinal = 10000) -> XML.Located {
+        XML.Located(maxDepth: Int(clamping: maxDepth))
+    }
+
+    @available(*, deprecated, message: "rewrite: located(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @inlinable
+    public func located(maxDepth: some BinaryInteger) -> XML.Located {
+        located(maxDepth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 

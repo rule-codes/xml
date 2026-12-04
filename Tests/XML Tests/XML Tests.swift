@@ -3,9 +3,7 @@ import Testing
 @testable import XML
 
 extension XML {
-    @Suite(
-        "XML Wrapper Tests"
-    )
+    @Suite
     struct Test {
         @Test
         func `Dynamic member lookup`() throws {
@@ -241,24 +239,22 @@ struct `XML.Serializable Tests` {
     }
 
     @Test
-    func `xmlString convenience`() {
+    func `Serialize a value to a string`() {
         let value = 42
-        let string = value.xmlString()
+        let string = value.xml.serialize()
         #expect(string.contains("42"))
     }
 
     @Test
-    func `xmlBytes convenience`() {
+    func `Serialize a value to bytes`() {
         let value = 42
-        let bytes = value.xmlBytes()
+        let bytes = value.xml.serialize.bytes()
         #expect(!bytes.isEmpty)
     }
 }
 
 extension XML.Test {
-    @Suite(
-        "XML Literal Tests"
-    )
+    @Suite
     struct Literal {
         @Test
         func `String literal`() {
@@ -284,9 +280,7 @@ extension XML.Test {
 }
 
 extension XML.Document {
-    @Suite(
-        "XML.Document Tests"
-    )
+    @Suite
     struct Test {
         @Test
         func `Document root access`() throws {
