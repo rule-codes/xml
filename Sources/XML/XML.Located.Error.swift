@@ -18,7 +18,7 @@ extension XML.Located {
 
 extension XML.Located.Error {
 
-    @available(*, deprecated, message: "rewrite: XML.Located.Error($0, at: Ordinal(UInt(clamping: $1)))")
+    @available(*, deprecated, message: "rewrite: Error.init($0, at: Ordinal(UInt(clamping: $1)))")
     @inlinable
     public init(_ error: XML.Error, at offset: some BinaryInteger) {
         self.init(error, at: Ordinal(UInt(clamping: offset)))
