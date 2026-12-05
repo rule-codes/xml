@@ -1,6 +1,6 @@
 internal import Array
 internal import Buffer_Linear
-internal import Buffer_Shared
+internal import Buffer_Sharing
 import W3C_XML
 
 @dynamicMemberLookup
