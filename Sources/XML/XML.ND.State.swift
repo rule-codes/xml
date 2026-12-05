@@ -1,5 +1,9 @@
 extension XML.ND {
     @usableFromInline
+    // swift-linter:disable:next unchecked sendable without reason
+    // REASON: one stream's iterator factory makes the state and only that iterator's `next()` reaches it; its consumer awaits each `next()` before the next, so no two calls touch the fields at once.
+    // swift-linter:disable:next unconditional unchecked sendable
+    // REASON: the source's iterator `I` lives only in this state under that one-call-at-a-time hand-off and is never given out; an async iterator of a Sendable sequence is in general not Sendable.
     internal final class State<I: AsyncIteratorProtocol>: @unchecked Sendable
     where I.Element == UInt8 {
         @usableFromInline

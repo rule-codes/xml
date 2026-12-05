@@ -33,14 +33,28 @@ extension XML.Serializable {
         self = try Self.deserialize(doc.root)
     }
 
+    @available(*, deprecated, message: "rewrite: xml.serialize()")
     @inlinable
-    public func xmlString(pretty: Bool = false) -> String {
-        xml.serialize(pretty: pretty)
+    public func xmlString() -> String {
+        xml.serialize()
     }
 
+    @available(*, deprecated, message: "rewrite: xml.serialize($0 ? .indented : .compact)")
     @inlinable
-    public func xmlBytes(pretty: Bool = false) -> [UInt8] {
-        xml.serialize.bytes(pretty: pretty)
+    public func xmlString(pretty: Bool) -> String {
+        xml.serialize(pretty ? .indented : .compact)
+    }
+
+    @available(*, deprecated, message: "rewrite: xml.serialize.bytes()")
+    @inlinable
+    public func xmlBytes() -> [UInt8] {
+        xml.serialize.bytes()
+    }
+
+    @available(*, deprecated, message: "rewrite: xml.serialize.bytes($0 ? .indented : .compact)")
+    @inlinable
+    public func xmlBytes(pretty: Bool) -> [UInt8] {
+        xml.serialize.bytes(pretty ? .indented : .compact)
     }
 }
 
@@ -58,12 +72,12 @@ extension String: XML.Serializable {
 
 extension Int: XML.Serializable {
     @inlinable
-    public static func serialize(_ value: Int) -> XML {
+    public static func serialize(_ value: Self) -> XML {
         XML(W3C.XML.Element(name: "integer", content: [.text(String(value))]))
     }
 
     @inlinable
-    public static func deserialize(_ xml: XML) throws(XML.Error) -> Int {
+    public static func deserialize(_ xml: XML) throws(XML.Error) -> Self {
         guard let value = Int(xml) else {
             throw .typeMismatch(expected: "integer", got: xml.text())
         }
@@ -88,7 +102,7 @@ extension Double: XML.Serializable {
 
 extension Bool: XML.Serializable {
     @inlinable
-    public static func serialize(_ value: Bool) -> XML {
+    public static func serialize(_ value: Self) -> XML {
         XML(W3C.XML.Element(name: value ? "true" : "false"))
     }
 

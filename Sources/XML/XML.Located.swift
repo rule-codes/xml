@@ -1,3 +1,4 @@
+import Ordinal
 import W3C_XML
 
 extension XML {
@@ -15,12 +16,12 @@ extension XML {
 extension XML.Located {
 
     @inlinable
-    public func parse(_ string: String) throws(XML.LocatedError) -> XML.Document {
+    public func parse(_ string: String) throws(XML.Located.Error) -> XML.Document {
         do throws(W3C.XML.Parse.Error) {
             let doc = try W3C.XML.parse(string, maxDepth: maxDepth)
             return XML.Document(doc)
         } catch let error {
-            throw XML.LocatedError(
+            throw XML.Located.Error(
                 XML.Error.syntax(message: "\(error)", line: 0, column: 0),
                 at: error.offset
             )
@@ -28,13 +29,13 @@ extension XML.Located {
     }
 
     @inlinable
-    public func parse<Bytes>(_ bytes: Bytes) throws(XML.LocatedError) -> XML.Document
+    public func parse<Bytes>(_ bytes: Bytes) throws(XML.Located.Error) -> XML.Document
     where Bytes: Swift.Collection<UInt8>, Bytes: Sendable {
         do throws(W3C.XML.Parse.Error) {
             let doc = try W3C.XML.parse(bytes, maxDepth: maxDepth)
             return XML.Document(doc)
         } catch let error {
-            throw XML.LocatedError(
+            throw XML.Located.Error(
                 XML.Error.syntax(message: "\(error)", line: 0, column: 0),
                 at: error.offset
             )
@@ -45,8 +46,7 @@ extension XML.Located {
 extension W3C.XML.Parse.Error {
 
     @usableFromInline
-    var offset: Int {
-
-        return 0
+    var offset: Ordinal {
+        .zero
     }
 }
