@@ -4,13 +4,18 @@ import W3C_XML
 extension XML {
     public struct Located: Sendable {
 
-        public let maxDepth: Int
+        public let depth: Int
 
         @usableFromInline
-        internal init(maxDepth: Int) {
-            self.maxDepth = maxDepth
+        internal init(depth: Int) {
+            self.depth = depth
         }
     }
+}
+
+extension XML.Located {
+    @available(*, deprecated, renamed: "depth")
+    public var maxDepth: Int { depth }
 }
 
 extension XML.Located {
@@ -18,7 +23,7 @@ extension XML.Located {
     @inlinable
     public func parse(_ string: String) throws(XML.Located.Error) -> XML.Document {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(string, maxDepth: maxDepth)
+            let doc = try W3C.XML.parse(string, depth: Cardinal(UInt(clamping: depth)))
             return XML.Document(doc)
         } catch let error {
             throw XML.Located.Error(
@@ -32,7 +37,7 @@ extension XML.Located {
     public func parse<Bytes>(_ bytes: Bytes) throws(XML.Located.Error) -> XML.Document
     where Bytes: Swift.Collection<UInt8>, Bytes: Sendable {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(bytes, maxDepth: maxDepth)
+            let doc = try W3C.XML.parse(bytes, depth: Cardinal(UInt(clamping: depth)))
             return XML.Document(doc)
         } catch let error {
             throw XML.Located.Error(

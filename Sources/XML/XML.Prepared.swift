@@ -3,13 +3,18 @@ import W3C_XML
 extension XML {
     public struct Prepared: Sendable {
 
-        public let maxDepth: Int
+        public let depth: Int
 
         @usableFromInline
-        internal init(maxDepth: Int) {
-            self.maxDepth = maxDepth
+        internal init(depth: Int) {
+            self.depth = depth
         }
     }
+}
+
+extension XML.Prepared {
+    @available(*, deprecated, renamed: "depth")
+    public var maxDepth: Int { depth }
 }
 
 extension XML.Prepared {
@@ -17,7 +22,7 @@ extension XML.Prepared {
     @inlinable
     public func parse(_ string: String) throws(XML.Error) -> XML.Document {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(string, maxDepth: maxDepth)
+            let doc = try W3C.XML.parse(string, depth: Cardinal(UInt(clamping: depth)))
             return XML.Document(doc)
         } catch {
             throw XML.Error.syntax(message: "\(error)", line: 0, column: 0)
@@ -28,7 +33,7 @@ extension XML.Prepared {
     public func parse<Bytes>(_ bytes: Bytes) throws(XML.Error) -> XML.Document
     where Bytes: Swift.Collection<UInt8>, Bytes: Sendable {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(bytes, maxDepth: maxDepth)
+            let doc = try W3C.XML.parse(bytes, depth: Cardinal(UInt(clamping: depth)))
             return XML.Document(doc)
         } catch {
             throw XML.Error.syntax(message: "\(error)", line: 0, column: 0)

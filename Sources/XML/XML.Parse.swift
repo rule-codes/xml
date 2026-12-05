@@ -22,7 +22,7 @@ extension XML.Parse {
     @inlinable
     public func callAsFunction(_ string: String) throws(XML.Error) -> XML.Document {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(string, maxDepth: depth)
+            let doc = try W3C.XML.parse(string, depth: Cardinal(UInt(clamping: depth)))
             return XML.Document(doc)
         } catch {
             throw XML.Error.syntax(message: "\(error)", line: 0, column: 0)
@@ -33,7 +33,7 @@ extension XML.Parse {
     public func callAsFunction<Bytes>(_ bytes: Bytes) throws(XML.Error) -> XML.Document
     where Bytes: Swift.Collection<UInt8>, Bytes: Sendable {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(bytes, maxDepth: depth)
+            let doc = try W3C.XML.parse(bytes, depth: Cardinal(UInt(clamping: depth)))
             return XML.Document(doc)
         } catch {
             throw XML.Error.syntax(message: "\(error)", line: 0, column: 0)
@@ -44,28 +44,42 @@ extension XML.Parse {
 extension XML.Parse {
 
     @inlinable
-    public func prepared(maxDepth: Cardinal = 10000) -> XML.Prepared {
-        XML.Prepared(maxDepth: Int(clamping: maxDepth))
+    public func prepared(depth: Cardinal = 10000) -> XML.Prepared {
+        XML.Prepared(depth: Int(clamping: depth))
     }
 
-    @available(*, deprecated, message: "rewrite: prepared(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @available(*, deprecated, renamed: "prepared(depth:)")
+    @inlinable
+    public func prepared(maxDepth: Cardinal) -> XML.Prepared {
+        prepared(depth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: prepared(depth: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
     @inlinable
     public func prepared(maxDepth: some BinaryInteger) -> XML.Prepared {
-        prepared(maxDepth: Cardinal(UInt(clamping: maxDepth)))
+        prepared(depth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 
 extension XML.Parse {
 
     @inlinable
-    public func located(maxDepth: Cardinal = 10000) -> XML.Located {
-        XML.Located(maxDepth: Int(clamping: maxDepth))
+    public func located(depth: Cardinal = 10000) -> XML.Located {
+        XML.Located(depth: Int(clamping: depth))
     }
 
-    @available(*, deprecated, message: "rewrite: located(maxDepth: Cardinal(UInt(clamping: $0)))")
+    @available(*, deprecated, renamed: "located(depth:)")
+    @inlinable
+    public func located(maxDepth: Cardinal) -> XML.Located {
+        located(depth: maxDepth)
+    }
+
+    @available(*, deprecated, message: "rewrite: located(depth: Cardinal(UInt(clamping: $0)))")
+    @_disfavoredOverload
     @inlinable
     public func located(maxDepth: some BinaryInteger) -> XML.Located {
-        located(maxDepth: Cardinal(UInt(clamping: maxDepth)))
+        located(depth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 

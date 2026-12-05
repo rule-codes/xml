@@ -39,10 +39,10 @@ extension XML.Serializable {
         xml.serialize()
     }
 
-    @available(*, deprecated, message: "rewrite: xml.serialize($0 ? .indented : .compact)")
+    @available(*, deprecated, message: "rewrite: xml.serialize($0 ? .indented : .compacted)")
     @inlinable
     public func xmlString(pretty: Bool) -> String {
-        xml.serialize(pretty ? .indented : .compact)
+        xml.serialize(pretty ? .indented : .compacted)
     }
 
     @available(*, deprecated, message: "rewrite: xml.serialize.bytes()")
@@ -51,10 +51,10 @@ extension XML.Serializable {
         xml.serialize.bytes()
     }
 
-    @available(*, deprecated, message: "rewrite: xml.serialize.bytes($0 ? .indented : .compact)")
+    @available(*, deprecated, message: "rewrite: xml.serialize.bytes($0 ? .indented : .compacted)")
     @inlinable
     public func xmlBytes(pretty: Bool) -> [UInt8] {
-        xml.serialize.bytes(pretty ? .indented : .compact)
+        xml.serialize.bytes(pretty ? .indented : .compacted)
     }
 }
 
