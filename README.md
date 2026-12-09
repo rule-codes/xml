@@ -1,6 +1,6 @@
 # xml
 
-Use this package when you read XML by walking its elements by name, build small XML values, or map Swift values to and from XML. Start from `XML` and `XML.Document`. Conform your own types to `XML.Serializable`. For a stream of newline-delimited documents, use `XML.ND`. If you need the underlying document model itself, use swift-w3c-xml, which this package wraps and re-exports.
+Use this package when you read XML by walking its elements by name, build small XML values, or map Swift values to and from XML. Start from `XML` and `XML.Document`. Conform your own types to `XML.Serializable`. For a stream of newline-delimited documents, use `XML.ND`. If you need the underlying document model itself, use w3c-xml, which this package wraps and re-exports.
 
 ## Laws
 
