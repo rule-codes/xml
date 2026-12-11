@@ -1,7 +1,6 @@
 public import Ordinal
 
 extension XML.Located {
-    /// A parse error with the position, in bytes from the start of the input, where it was found.
     public struct Error: Swift.Error, Sendable, Hashable {
 
         public let error: XML.Error

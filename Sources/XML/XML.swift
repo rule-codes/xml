@@ -100,7 +100,6 @@ extension XML {
         raw.child(name).map(Self.init) ?? .null
     }
 
-    /// The child at `position`, counted from zero, or `XML.null` when there is none.
     @inlinable
     public subscript(position: Ordinal) -> XML {
         let allChildren = raw.children
