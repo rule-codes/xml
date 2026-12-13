@@ -24,16 +24,4 @@ extension XML.Serialize {
     public func bytes(_ layout: XML.Serialize.Layout = .compacted) -> [UInt8] {
         xml.raw.encode(options: layout.options)
     }
-
-    @available(*, deprecated, message: "rewrite: callAsFunction($0 ? .indented : .compacted)")
-    @inlinable
-    public func callAsFunction(pretty: Bool) -> String {
-        callAsFunction(pretty ? .indented : .compacted)
-    }
-
-    @available(*, deprecated, message: "rewrite: bytes($0 ? .indented : .compacted)")
-    @inlinable
-    public func bytes(pretty: Bool) -> [UInt8] {
-        bytes(pretty ? .indented : .compacted)
-    }
 }

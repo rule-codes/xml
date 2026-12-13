@@ -32,30 +32,6 @@ extension XML.Serializable {
         let doc = try XML.parse(xmlBytes)
         self = try Self.deserialize(doc.root)
     }
-
-    @available(*, deprecated, message: "rewrite: xml.serialize()")
-    @inlinable
-    public func xmlString() -> String {
-        xml.serialize()
-    }
-
-    @available(*, deprecated, message: "rewrite: xml.serialize($0 ? .indented : .compacted)")
-    @inlinable
-    public func xmlString(pretty: Bool) -> String {
-        xml.serialize(pretty ? .indented : .compacted)
-    }
-
-    @available(*, deprecated, message: "rewrite: xml.serialize.bytes()")
-    @inlinable
-    public func xmlBytes() -> [UInt8] {
-        xml.serialize.bytes()
-    }
-
-    @available(*, deprecated, message: "rewrite: xml.serialize.bytes($0 ? .indented : .compacted)")
-    @inlinable
-    public func xmlBytes(pretty: Bool) -> [UInt8] {
-        xml.serialize.bytes(pretty ? .indented : .compacted)
-    }
 }
 
 extension String: XML.Serializable {

@@ -13,11 +13,6 @@ extension XML {
 }
 
 extension XML.Prepared {
-    @available(*, deprecated, renamed: "depth")
-    public var maxDepth: Int { depth }
-}
-
-extension XML.Prepared {
 
     @inlinable
     public func parse(_ string: String) throws(XML.Error) -> XML.Document {

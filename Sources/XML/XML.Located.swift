@@ -14,11 +14,6 @@ extension XML {
 }
 
 extension XML.Located {
-    @available(*, deprecated, renamed: "depth")
-    public var maxDepth: Int { depth }
-}
-
-extension XML.Located {
 
     @inlinable
     public func parse(_ string: String) throws(XML.Located.Error) -> XML.Document {

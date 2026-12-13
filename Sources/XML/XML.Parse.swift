@@ -47,19 +47,6 @@ extension XML.Parse {
     public func prepared(depth: Cardinal = 10000) -> XML.Prepared {
         XML.Prepared(depth: Int(clamping: depth))
     }
-
-    @available(*, deprecated, renamed: "prepared(depth:)")
-    @inlinable
-    public func prepared(maxDepth: Cardinal) -> XML.Prepared {
-        prepared(depth: maxDepth)
-    }
-
-    @available(*, deprecated, message: "rewrite: prepared(depth: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    @inlinable
-    public func prepared(maxDepth: some BinaryInteger) -> XML.Prepared {
-        prepared(depth: Cardinal(UInt(clamping: maxDepth)))
-    }
 }
 
 extension XML.Parse {
@@ -67,19 +54,6 @@ extension XML.Parse {
     @inlinable
     public func located(depth: Cardinal = 10000) -> XML.Located {
         XML.Located(depth: Int(clamping: depth))
-    }
-
-    @available(*, deprecated, renamed: "located(depth:)")
-    @inlinable
-    public func located(maxDepth: Cardinal) -> XML.Located {
-        located(depth: maxDepth)
-    }
-
-    @available(*, deprecated, message: "rewrite: located(depth: Cardinal(UInt(clamping: $0)))")
-    @_disfavoredOverload
-    @inlinable
-    public func located(maxDepth: some BinaryInteger) -> XML.Located {
-        located(depth: Cardinal(UInt(clamping: maxDepth)))
     }
 }
 
