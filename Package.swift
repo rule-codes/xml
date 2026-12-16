@@ -21,7 +21,7 @@ let package = Package(
         ),
         .package(url: "https://github.com/rule-codes/buffer", branch: "main", traits: ["Linear", "Sharing"]),
         .package(url: "https://github.com/rule-codes/w3c-xml", branch: "main"),
-        .package(url: "https://github.com/rule-codes/async", branch: "main", traits: ["Clock"]),
+        .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
     ],
@@ -33,7 +33,7 @@ let package = Package(
                 .product(name: "Buffer Linear", package: "buffer"),
                 .product(name: "Buffer Sharing", package: "buffer"),
                 .product(name: "W3C XML", package: "w3c-xml"),
-                .product(name: "Async Stream", package: "async"),
+                .product(name: "Stream", package: "stream"),
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "Ordinal", package: "ordinal"),
             ]
@@ -41,7 +41,8 @@ let package = Package(
         .testTarget(
             name: "XML Tests",
             dependencies: [
-                .target(name: "XML")
+                .target(name: "XML"),
+                .product(name: "Stream Test Support", package: "stream"),
             ]
         ),
     ],
