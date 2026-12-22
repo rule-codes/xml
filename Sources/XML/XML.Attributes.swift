@@ -37,3 +37,6 @@ extension XML {
         Attributes(self)
     }
 }
+
+extension XML.Attributes: Swift.Equatable {}
+extension XML.Attributes: Swift.Hashable {}

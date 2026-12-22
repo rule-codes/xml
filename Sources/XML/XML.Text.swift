@@ -56,3 +56,6 @@ extension XML {
         Text(self)
     }
 }
+
+extension XML.Text: Swift.Equatable {}
+extension XML.Text: Swift.Hashable {}

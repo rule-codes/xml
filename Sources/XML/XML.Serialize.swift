@@ -25,3 +25,6 @@ extension XML.Serialize {
         xml.raw.encode(options: layout.options)
     }
 }
+
+extension XML.Serialize: Swift.Equatable {}
+extension XML.Serialize: Swift.Hashable {}

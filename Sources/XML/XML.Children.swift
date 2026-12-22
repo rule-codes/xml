@@ -54,3 +54,6 @@ extension XML {
         Children(self)
     }
 }
+
+extension XML.Children: Swift.Equatable {}
+extension XML.Children: Swift.Hashable {}

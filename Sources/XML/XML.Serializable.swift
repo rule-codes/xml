@@ -20,18 +20,6 @@ extension XML.Serializable {
         self = try Self.deserialize(xml)
     }
 
-    @inlinable
-    public init(xmlString: String) throws(XML.Error) {
-        let xml = try XML.fragment(xmlString)
-        self = try Self.deserialize(xml)
-    }
-
-    @inlinable
-    public init<Bytes>(xmlBytes: Bytes) throws(XML.Error)
-    where Bytes: Swift.Collection<UInt8>, Bytes: Sendable {
-        let doc = try XML.parse(xmlBytes)
-        self = try Self.deserialize(doc.root)
-    }
 }
 
 extension String: XML.Serializable {

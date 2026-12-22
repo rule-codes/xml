@@ -18,3 +18,6 @@ extension XML.Children.Named {
         xml.raw.children(name).map(XML.init)
     }
 }
+
+extension XML.Children.Named: Swift.Equatable {}
+extension XML.Children.Named: Swift.Hashable {}

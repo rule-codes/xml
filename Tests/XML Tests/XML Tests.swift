@@ -295,3 +295,65 @@ extension XML.Document {
         }
     }
 }
+
+extension XML.Test {
+    @Suite
+    struct Unit {
+        @Test
+        func `An element by name alone is empty`() {
+            #expect(XML.element("true").serialize() == "<true/>")
+        }
+
+        @Test
+        func `An element takes attributes and children together`() {
+            let xml = XML.element(
+                "a",
+                attributes: [.init(name: "k", value: "v")],
+                children: [XML.element("b", text: "c")]
+            )
+
+            #expect(xml.serialize() == "<a k=\"v\"><b>c</b></a>")
+        }
+
+        @Test
+        func `An element describes itself as its compact text`() {
+            #expect(String(describing: XML.element("item", text: "Hello")) == "<item>Hello</item>")
+        }
+
+        @Test
+        func `An error says what was expected`() {
+            let error = XML.Error.typeMismatch(expected: "integer", got: "x")
+
+            #expect(String(describing: error) == "XML type mismatch: expected integer, got x")
+        }
+
+        @Test
+        func `A boolean is read from its usual spellings and nothing else`() throws {
+            #expect(try Bool(xml: XML.element("flag", text: "YES")) == true)
+            #expect(try Bool(xml: XML.element("flag", text: "0")) == false)
+            #expect(throws: XML.Error.typeMismatch(expected: "boolean", got: "flag")) {
+                try Bool(xml: XML.element("flag", text: "maybe"))
+            }
+        }
+    }
+}
+
+extension XML.Document.Test {
+    @Test
+    func `A document from a root alone has no declaration`() {
+        let document = XML.Document(root: XML.element("a"))
+
+        #expect(document.serialize() == "<a/>")
+        #expect(String(describing: document) == "<a/>")
+    }
+
+    @Test
+    func `A document writes its declaration before the root`() {
+        let document = XML.Document(root: XML.element("a"))
+        let declared = XML.Document(version: .v1_0, encoding: "UTF-8", root: document.root)
+
+        let text = declared.serialize()
+        #expect(text.hasPrefix("<?xml version=\"1.0\" encoding=\"UTF-8\"?>"))
+        #expect(declared.serialize.bytes() == Array(text.utf8))
+    }
+}

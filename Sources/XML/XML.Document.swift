@@ -38,23 +38,7 @@ extension XML.Document {
 
     @inlinable
     public var root: XML {
-        get { XML(raw.root) }
-        set { raw.root = newValue.raw }
-    }
-
-    @inlinable
-    public var version: W3C.XML.Declaration.Version? {
-        raw.declaration?.version
-    }
-
-    @inlinable
-    public var encoding: String? {
-        raw.declaration?.encoding
-    }
-
-    @inlinable
-    public var standalone: Bool? {
-        raw.declaration?.standalone
+        XML(raw.root)
     }
 }
 

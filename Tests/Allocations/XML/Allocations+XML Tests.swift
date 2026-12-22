@@ -6,7 +6,6 @@
 
     extension Allocations {
         static let document = "<a b=\"c\"><d>e</d></a>"
-        static let leaf = "<a>b</a>"
         static let words = ["a", "b"]
         static let word: String? = "a"
         static let attributes = [XML.Attribute(name: "a", value: "b")]
@@ -56,16 +55,6 @@
             }
             Self.record("XML.fragment(_:)", expected: fragment) {
                 do { Benchmark.consume(try XML.fragment(Self.document)) } catch {}
-            }
-        }
-
-        @Test
-        func `XML.Serializable.init(xmlString:) adds nothing to W3C.XML.fragment`() {
-            let fragment = Self.calls("W3C.XML.fragment(_:)") {
-                do { Benchmark.consume(try W3C.XML.fragment(Self.leaf)) } catch {}
-            }
-            Self.record("XML.Serializable.init(xmlString:)", expected: fragment) {
-                do { Benchmark.consume(try String(xmlString: Self.leaf)) } catch {}
             }
         }
     }

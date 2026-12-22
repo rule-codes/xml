@@ -78,24 +78,6 @@ extension XML {
 extension XML {
 
     @inlinable
-    public var isText: Bool {
-        !raw.textContent.isEmpty
-    }
-
-    @inlinable
-    public var isEmpty: Bool {
-        raw.content.isEmpty
-    }
-
-    @inlinable
-    public var isParent: Bool {
-        raw.children.count > 0
-    }
-}
-
-extension XML {
-
-    @inlinable
     public subscript(name: String) -> XML {
         raw.child(name).map(Self.init) ?? .null
     }
@@ -108,14 +90,6 @@ extension XML {
             return .null
         }
         return XML(allChildren[index])
-    }
-
-    @available(*, deprecated, message: "use subscript(_: Ordinal)")
-    @_disfavoredOverload
-    @inlinable
-    public subscript(index: some BinaryInteger) -> XML {
-        guard index >= 0 else { return .null }
-        return self[Ordinal(UInt(clamping: index))]
     }
 }
 

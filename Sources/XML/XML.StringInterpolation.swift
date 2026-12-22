@@ -7,7 +7,7 @@ extension XML: ExpressibleByStringLiteral {
         do throws(Self.Error) {
             self = try Self.fragment(value)
         } catch {
-            preconditionFailure("Invalid XML literal: \(error)")
+            preconditionFailure()
         }
     }
 }
@@ -28,7 +28,7 @@ extension XML: ExpressibleByStringInterpolation {
         do throws(Self.Error) {
             self = try Self.fragment(stringInterpolation.result)
         } catch {
-            preconditionFailure("Invalid XML literal: \(error)")
+            preconditionFailure()
         }
     }
 }
@@ -44,20 +44,8 @@ extension XML.StringInterpolation {
 
         result += W3C.XML.Entity.escapeText(value)
     }
-
-    @inlinable
-    public mutating func appendInterpolation(raw value: String) {
-
-        result += value
-    }
-
-    @inlinable
-    public mutating func appendInterpolation(_ value: XML) {
-        result += value.serialize()
-    }
-
-    @inlinable
-    public mutating func appendInterpolation<T: XML.Serializable>(_ value: T) {
-        result += value.xml.serialize()
-    }
 }
+
+extension XML.StringInterpolation: Swift.Sendable {}
+extension XML.StringInterpolation: Swift.Equatable {}
+extension XML.StringInterpolation: Swift.Hashable {}
