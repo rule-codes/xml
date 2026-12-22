@@ -122,7 +122,12 @@ extension Optional: XML.Serializable where Wrapped: XML.Serializable {
 extension Array: XML.Serializable where Element: XML.Serializable {
     @inlinable
     public static func serialize(_ value: [Element]) -> XML {
-        XML.element("array", children: value.map { Element.serialize($0) })
+        XML(
+            W3C.XML.Element(
+                name: "array",
+                content: value.map { .element(Element.serialize($0).raw) }
+            )
+        )
     }
 
     @inlinable
