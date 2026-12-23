@@ -77,12 +77,12 @@ extension `Stream Tests`.Unit {
 extension `Stream Tests`.`Edge Case` {
 
     @Test
-    func `A CR in the middle of a line goes to the parser`() async throws {
+    func `A CR in the middle of a line goes to the parser, which reads it as a line end`() async throws {
         let pair = Stream.Memory.pair()
         #expect(await Stream.Laws.finish(pair.first.writer, sending: bytes("<a>x\ry</a>\n")) == nil)
         var messages = Stream.Messages(pair.second.reader, XML.ND.decoder, limit: 1024)
         let first = try await messages.next()
-        #expect(try first?.get().root.text() == "x\ry")
+        #expect(try first?.get().root.text() == "x\ny")
         let end = try await messages.next()
         #expect(end == nil)
     }
