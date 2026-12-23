@@ -119,7 +119,7 @@ extension XML {
     @inlinable
     public static func parse(_ string: String) throws(Self.Error) -> XML.Document {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(string)
+            let doc = try W3C.XML.Document(string)
             return Self.Document(doc)
         } catch {
             throw Self.Error.syntax(message: "\(error)", line: 0, column: 0)
@@ -130,7 +130,7 @@ extension XML {
     public static func parse<Bytes>(_ bytes: Bytes) throws(Self.Error) -> XML.Document
     where Bytes: Swift.Collection<UInt8>, Bytes: Sendable {
         do throws(W3C.XML.Parse.Error) {
-            let doc = try W3C.XML.parse(bytes)
+            let doc = try W3C.XML.Document(bytes)
             return Self.Document(doc)
         } catch {
             throw Self.Error.syntax(message: "\(error)", line: 0, column: 0)

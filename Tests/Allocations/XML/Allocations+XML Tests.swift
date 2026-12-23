@@ -39,9 +39,9 @@
         }
 
         @Test
-        func `XML.parse adds nothing to W3C.XML.parse`() {
-            let parse = Self.calls("W3C.XML.parse(_: String)") {
-                do { Benchmark.consume(try W3C.XML.parse(Self.document)) } catch {}
+        func `XML.parse adds nothing to W3C.XML.Document`() {
+            let parse = Self.calls("W3C.XML.Document.init(_: String)") {
+                do { Benchmark.consume(try W3C.XML.Document(Self.document)) } catch {}
             }
             Self.record("XML.parse(_: String)", expected: parse) {
                 do { Benchmark.consume(try XML.parse(Self.document)) } catch {}
