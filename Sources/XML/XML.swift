@@ -122,7 +122,7 @@ extension XML {
             let doc = try W3C.XML.Document(string)
             return Self.Document(doc)
         } catch {
-            throw Self.Error.syntax(message: "\(error)", line: 0, column: 0)
+            throw Self.Error.syntax(error)
         }
     }
 
@@ -133,17 +133,17 @@ extension XML {
             let doc = try W3C.XML.Document(bytes)
             return Self.Document(doc)
         } catch {
-            throw Self.Error.syntax(message: "\(error)", line: 0, column: 0)
+            throw Self.Error.syntax(error)
         }
     }
 
     @inlinable
     public static func fragment(_ string: String) throws(Self.Error) -> XML {
-        do {
+        do throws(W3C.XML.Parse.Error) {
             let element = try W3C.XML.fragment(string)
             return XML(element)
         } catch {
-            throw Self.Error.syntax(message: "\(error)", line: 0, column: 0)
+            throw Self.Error.syntax(error)
         }
     }
 }

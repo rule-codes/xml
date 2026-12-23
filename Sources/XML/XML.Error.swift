@@ -1,3 +1,5 @@
+import W3C_XML
+
 extension XML {
 
     public enum Error: Swift.Error, Hashable {
@@ -22,10 +24,7 @@ extension XML.Error: CustomStringConvertible {
     public var description: String {
         switch self {
         case .syntax(let message, let line, let column):
-            if line > 0 {
-                return "XML syntax error at line \(line), column \(column): \(message)"
-            }
-            return "XML syntax error: \(message)"
+            return "XML syntax error at line \(line), column \(column): \(message)"
 
         case .encoding(let message):
             return "XML encoding error: \(message)"
@@ -45,5 +44,17 @@ extension XML.Error: CustomStringConvertible {
         case .typeMismatch(let expected, let got):
             return "XML type mismatch: expected \(expected), got \(got)"
         }
+    }
+}
+
+extension XML.Error {
+
+    @usableFromInline
+    internal static func syntax(_ error: W3C.XML.Parse.Error) -> Self {
+        .syntax(
+            message: "\(error.reason)",
+            line: Int(clamping: error.position.location.line.underlying),
+            column: Int(bitPattern: error.position.location.column)
+        )
     }
 }
