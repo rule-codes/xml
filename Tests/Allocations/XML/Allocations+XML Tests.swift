@@ -6,6 +6,7 @@
 
     extension Allocations {
         static let document = "<a b=\"c\"><d>e</d></a>"
+        static let bytes = Swift.Array(document.utf8)
         static let words = ["a", "b"]
         static let word: String? = "a"
         static let attributes = [XML.Attribute(name: "a", value: "b")]
@@ -45,6 +46,16 @@
             }
             Self.record("XML.parse(_: String)", expected: parse) {
                 do { Benchmark.consume(try XML.parse(Self.document)) } catch {}
+            }
+        }
+
+        @Test
+        func `XML.parse of bytes adds nothing to W3C.XML.Document`() {
+            let parse = Self.calls("W3C.XML.Document.init(_: Bytes)") {
+                do { Benchmark.consume(try W3C.XML.Document(Self.bytes)) } catch {}
+            }
+            Self.record("XML.parse(_: Bytes)", expected: parse) {
+                do { Benchmark.consume(try XML.parse(Self.bytes)) } catch {}
             }
         }
 
