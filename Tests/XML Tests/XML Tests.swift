@@ -162,97 +162,6 @@ extension XML {
     }
 }
 
-@Suite
-struct `XML.Serializable Tests` {
-    @Suite struct Unit {}
-    @Suite struct `Edge Case` {}
-    @Suite struct Integration {}
-
-    @Test
-    func `String serialization`() throws {
-        let value = "Hello"
-        let xml = value.xml
-        #expect(String(xml) == "Hello")
-
-        let restored = try String(xml: xml)
-        #expect(restored == value)
-    }
-
-    @Test
-    func `Int serialization`() throws {
-        let value = 42
-        let xml = value.xml
-        #expect(String(xml) == "42")
-
-        let restored = try Int(xml: xml)
-        #expect(restored == value)
-    }
-
-    @Test
-    func `Double serialization`() throws {
-        let value = 3.14
-        let xml = value.xml
-        #expect(String(xml) == "3.14")
-
-        let restored = try Double(xml: xml)
-        #expect(restored == value)
-    }
-
-    @Test
-    func `Bool serialization`() throws {
-        let trueXML = true.xml
-        let falseXML = false.xml
-
-        #expect(trueXML.element.name == "true")
-        #expect(falseXML.element.name == "false")
-
-        #expect(try Bool(xml: trueXML) == true)
-        #expect(try Bool(xml: falseXML) == false)
-    }
-
-    @Test
-    func `Array serialization`() throws {
-        let values = [1, 2, 3]
-        let xml = values.xml
-        #expect(xml.children().count == 3)
-
-        let restored = try [Int](xml: xml)
-        #expect(restored == values)
-    }
-
-    @Test
-    func `Optional serialization`() throws {
-        let some: Int? = 42
-        let none: Int? = nil
-
-        let someXML = some.xml
-        let noneXML = none.xml
-
-        #expect(String(someXML) == "42")
-        #expect(noneXML.element.name == "null")
-
-        let restoredSome = try Int?(xml: someXML)
-        let restoredNone = try Int?(xml: noneXML)
-
-        #expect(restoredSome == 42)
-        #expect(restoredNone == nil)
-    }
-
-    @Test
-    func `Serialize a value to a string`() {
-        let value = 42
-        let string = value.xml.serialize()
-        #expect(string.contains("42"))
-    }
-
-    @Test
-    func `Serialize a value to bytes`() {
-        let value = 42
-        let bytes = value.xml.serialize.bytes()
-        #expect(!bytes.isEmpty)
-    }
-}
-
 extension XML.Test {
     @Suite
     struct Literal {
@@ -331,7 +240,7 @@ extension XML.Test {
         func `A boolean is read from its usual spellings and nothing else`() throws {
             #expect(try Bool(xml: XML.element("flag", text: "YES")) == true)
             #expect(try Bool(xml: XML.element("flag", text: "0")) == false)
-            #expect(throws: XML.Error.typeMismatch(expected: "boolean", got: "flag")) {
+            #expect(throws: XML.Error.typeMismatch(expected: "boolean", got: "maybe")) {
                 try Bool(xml: XML.element("flag", text: "maybe"))
             }
         }

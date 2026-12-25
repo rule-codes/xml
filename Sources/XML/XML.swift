@@ -169,3 +169,10 @@ extension XML: CustomStringConvertible {
         serialize()
     }
 }
+
+extension XML {
+
+    public mutating func append(_ child: XML) {
+        raw.content.append(.element(child.raw))
+    }
+}

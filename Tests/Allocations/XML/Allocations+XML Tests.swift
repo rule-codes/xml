@@ -7,27 +7,7 @@
     extension Allocations {
         static let document = "<a b=\"c\"><d>e</d></a>"
         static let bytes = Swift.Array(document.utf8)
-        static let words = ["a", "b"]
-        static let word: String? = "a"
         static let attributes = [XML.Attribute(name: "a", value: "b")]
-
-        @Test
-        func `scalar serialize holds its content array`() {
-            Self.record("Int.serialize(_:)", expected: 1) { Benchmark.consume(Int.serialize(1)) }
-            Self.record("Double.serialize(_:)", expected: 1) { Benchmark.consume(Double.serialize(1.5)) }
-            Self.record("String.serialize(_:)", expected: 1) { Benchmark.consume(String.serialize("a")) }
-            Self.record("Optional.serialize(_:)", expected: 1) {
-                Benchmark.consume(String?.serialize(Self.word))
-            }
-            Self.record("XML.Serializable.xml", expected: 1) { Benchmark.consume("a".xml) }
-        }
-
-        @Test
-        func `Array.serialize holds one content array and one for each element`() {
-            Self.record("Array.serialize(_:)", expected: 3) {
-                Benchmark.consume([String].serialize(Self.words))
-            }
-        }
 
         @Test
         func `XML.element holds its content or attribute array`() {

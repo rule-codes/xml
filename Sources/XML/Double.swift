@@ -8,3 +8,8 @@ extension Double {
         self.init(text)
     }
 }
+
+extension Double: XML.Coded {
+
+    public static var markup: XML.Coder<Double> { .init(scalar: Double.self) }
+}

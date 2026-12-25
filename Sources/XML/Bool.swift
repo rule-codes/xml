@@ -16,3 +16,16 @@ extension Bool {
         }
     }
 }
+
+extension Bool: XML.Coded {
+
+    public static var markup: XML.Coder<Bool> {
+        .init(
+            text: { (text: String) throws(XML.Error) in
+                guard let value = Bool(XML.element("flag", text: text.trimmed)) else { throw .typeMismatch(expected: "boolean", got: text) }
+                return value
+            },
+            write: { (value: Bool) throws(XML.Error) in value.description }
+        )
+    }
+}
