@@ -94,4 +94,10 @@ struct `XML.Coder Tests` {
         #expect(xml.serialize() == "<counts><a>1</a><b>2</b></counts>")
         #expect(try coder.read(xml) == ["a": 1, "b": 2])
     }
+
+    @Test
+    func `An element that is kept as it is takes the name it is written under`() throws {
+        let xml = try XML.markup.element(XML.parse("<a k=\"v\">x<b/></a>").root, as: "c")
+        #expect(xml.serialize() == "<c k=\"v\">x<b/></c>")
+    }
 }
