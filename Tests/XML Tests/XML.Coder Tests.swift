@@ -100,4 +100,28 @@ struct `XML.Coder Tests` {
         let xml = try XML.markup.element(XML.parse("<a k=\"v\">x<b/></a>").root, as: "c")
         #expect(xml.serialize() == "<c k=\"v\">x<b/></c>")
     }
+
+    @Test
+    func `A number is read from an element, and an absent or empty one is no number`() {
+        #expect(Int(XML.element("n", text: "-7")) == -7)
+        #expect(Double(XML.element("n", text: "1.5")) == 1.5)
+        #expect(Int(XML.element("n")) == nil)
+        #expect(Double(XML.element("n")) == nil)
+        #expect(Int(XML.element("n")["absent"]) == nil)
+        #expect(Double(XML.element("n")["absent"]) == nil)
+    }
+
+    @Test
+    func `An element that is kept as it is is read whole and keeps its namespaces`() throws {
+        let root = try XML.parse("<a xmlns:p=\"urn:p\" p:k=\"v\"/>").root
+        #expect(try XML(xml: root) == root)
+        #expect(try XML.markup.element(root, as: "c").serialize() == "<c xmlns:p=\"urn:p\" p:k=\"v\"/>")
+    }
+
+    @Test
+    func `A coder parses the element it reads and serializes into the element it writes`() throws {
+        var buffer = XML.element("n")
+        try UInt.markup.serialize(UInt.max, into: &buffer)
+        #expect(try UInt.markup.parse(&buffer) == UInt.max)
+    }
 }
