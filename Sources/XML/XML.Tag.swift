@@ -33,3 +33,8 @@ extension XML.Tag {
         XML(W3C.XML.Element(name: name, namespaces: declaration.map { [$0] } ?? []))
     }
 }
+
+extension XML {
+
+    public init(_ tag: XML.Tag) { self = tag.element }
+}

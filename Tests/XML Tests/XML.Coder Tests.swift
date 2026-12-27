@@ -126,4 +126,37 @@ struct `XML.Coder Tests` {
         try UInt.markup.serialize(UInt.max, into: &buffer)
         #expect(try UInt.markup.parse(&buffer) == UInt.max)
     }
+
+    @Test
+    func `A member within another element is written into the one that is there`() throws {
+        let (first, second) = (XML.Member("a", Int.markup, within: "outer"), XML.Member("b", Int.markup, within: "outer"))
+        var xml = XML.element("r")
+        try first.write(1, into: &xml)
+        try second.write(2, into: &xml)
+        #expect(xml.serialize() == "<r><outer><a>1</a><b>2</b></outer></r>")
+        #expect(try second.required(in: xml) == 2)
+        #expect(try second.optional(in: "<r><outer/></r>") == nil)
+        #expect(try second.optional(in: "<r/>") == nil)
+        #expect(throws: XML.Error.elementNotFound(name: "b")) { try second.required(in: "<r/>") }
+    }
+
+    @Test
+    func `A member of the text stands beside attributes`() throws {
+        let (text, unit) = (XML.Member(text: Double.markup), XML.Member(attribute: "unit", String.markup))
+        var xml = XML.element("price")
+        try text.write(1.5, into: &xml)
+        try unit.write("EUR", into: &xml)
+        #expect(xml.serialize() == "<price unit=\"EUR\">1.5</price>")
+        #expect(try text.required(in: xml) == 1.5)
+        #expect(throws: XML.Error.self) { try text.required(in: "<price/>") }
+    }
+
+    @Test
+    func `A coder of one member reads and writes that member alone`() throws {
+        let coder = XML.Coder(XML.Member(XML.Tag("b", prefix: "p", namespace: "urn:x"), Int.markup))
+        let xml = try coder.element(3, as: "a")
+        #expect(xml.serialize() == "<a><p:b xmlns:p=\"urn:x\">3</p:b></a>")
+        #expect(try coder.read(xml) == 3)
+        #expect(XML(XML.Tag("a")).serialize() == "<a/>")
+    }
 }

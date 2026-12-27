@@ -40,6 +40,32 @@ extension XML.Member {
         )
     }
 
+    public init(text coder: XML.Coder<Value>) {
+        self.init(
+            absent: { () throws(XML.Error) in try coder.read(XML.element("text")) },
+            find: { (xml: XML) throws(XML.Error) in try coder.read(xml) },
+            put: { (value: Value, xml: inout XML) throws(XML.Error) in try coder.write(value, &xml) }
+        )
+    }
+
+    public init(_ tag: XML.Tag, _ coder: XML.Coder<Value>, within outer: XML.Tag) {
+        let member = XML.Member(tag, coder)
+        self.init(
+            absent: { () throws(XML.Error) in try member.absent() },
+            find: { (xml: XML) throws(XML.Error) in
+                guard let element = xml.raw.child(outer.name.local) else { return nil }
+                return try member.find(XML(element))
+            },
+            put: { (value: Value, xml: inout XML) throws(XML.Error) in
+                let index = xml.raw.content.lastIndex { $0.element?.name == outer.name }
+                var element = index.flatMap { xml.raw.content[$0].element }.map(XML.init) ?? outer.element
+                try member.put(value, &element)
+                guard let index else { return xml.append(element) }
+                xml.raw.content[index] = .element(element.raw)
+            }
+        )
+    }
+
     public init<Element>(each tag: XML.Tag, _ coder: XML.Coder<Element>) where Value == [Element] {
         self.init(
             absent: { [] },

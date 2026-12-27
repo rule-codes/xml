@@ -58,6 +58,13 @@ extension XML.Coder {
         )
     }
 
+    public init(_ member: XML.Member<Output>) {
+        self.init(
+            read: { (xml: XML) throws(XML.Error) in try member.required(in: xml) },
+            write: { (value: Output, xml: inout XML) throws(XML.Error) in try member.write(value, into: &xml) }
+        )
+    }
+
     public init(scalar: Output.Type) where Output: LosslessStringConvertible {
         self.init(
             text: { (text: String) throws(XML.Error) in
