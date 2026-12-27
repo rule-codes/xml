@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/XML/XML.StringInterpolation.swift init precondition",
+    "digest": "7e204be906f6e137-840efdd044ce3309",
+    "claim": "precondition",
+    "reason": "init(stringLiteral:) of ExpressibleByStringLiteral can neither throw nor return nil, and the compiler does not read the text. The program stops where the literal is not one whole XML element.",
+    "writer": 9679
+  },
+  {
+    "place": "Sources/XML/XML.StringInterpolation.swift init precondition",
+    "digest": "a6a4bef0aa39d875-b22f73ab8d78559c",
+    "claim": "precondition",
+    "reason": "init(stringInterpolation:) of ExpressibleByStringInterpolation can neither throw nor return nil, and the compiler does not read the text. The program stops where the literal parts do not make one whole XML element, or a value stands outside text and quoted attribute values, such as in a name. In those two places no value stops it: appendInterpolation(_:) throws for a character that XML does not hold and escapes the rest.",
+    "writer": 9679
+  }
+]

@@ -20,6 +20,15 @@
         }
 
         @Test
+        func `an interpolated value that is short is escaped without an allocation`() {
+            Self.record("XML.StringInterpolation.appendInterpolation(_:)", expected: 0) {
+                var interpolation = XML.StringInterpolation(literalCapacity: 0, interpolationCount: 1)
+                do { try interpolation.appendInterpolation("a<b") } catch {}
+                Benchmark.consume(interpolation)
+            }
+        }
+
+        @Test
         func `XML.parse adds nothing to W3C.XML.Document`() {
             let parse = Self.calls("W3C.XML.Document.init(_: String)") {
                 do { Benchmark.consume(try W3C.XML.Document(Self.document)) } catch {}

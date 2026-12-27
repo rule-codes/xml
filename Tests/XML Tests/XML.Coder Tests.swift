@@ -85,6 +85,8 @@ struct `XML.Coder Tests` {
         #expect(try Bool(xml: "<n>1</n>"))
         #expect(throws: XML.Error.typeMismatch(expected: "Int64", got: "x")) { try Int64(xml: "<n>x</n>") }
         #expect(throws: XML.Error.typeMismatch(expected: "boolean", got: "x")) { try Bool(xml: "<n>x</n>") }
+        #expect(throws: XML.Error.typeMismatch(expected: "Kind", got: "Nobody")) { try Kind(xml: "<n>Nobody</n>") }
+        #expect(Bool(XML.element("n")["absent"]) == nil)
     }
 
     @Test

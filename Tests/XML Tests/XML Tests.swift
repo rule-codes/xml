@@ -79,6 +79,7 @@ extension XML {
             #expect(doc.root.nonexistent.isNull)
             #expect(doc.root.nonexistent.child.isNull)
             #expect(doc.root.nonexistent.optional == nil)
+            #expect(doc.root[0].isNull)
             #expect(doc.root[99].isNull)
         }
 
@@ -130,6 +131,7 @@ extension XML {
         func `AllText collects nested text`() throws {
             let doc = try XML.parse("<root>Hello <b>World</b>!</root>")
             #expect(doc.root.text.all == "Hello World!")
+            #expect(try XML.parse("<a>b<!-- c --><![CDATA[<d>]]><?e f?></a>").root.text.all == "b<d>")
         }
 
         @Test
@@ -173,17 +175,44 @@ extension XML.Test {
         }
 
         @Test
-        func `String interpolation with escaping`() {
+        func `String interpolation with escaping`() throws {
             let name = "John <Doe>"
-            let xml: XML = "<name>\(name)</name>"
+            let xml: XML = try "<name>\(name)</name>"
             #expect(String(xml) == "John <Doe>")
         }
 
         @Test
-        func `Interpolation escapes special characters`() {
+        func `Interpolation escapes special characters`() throws {
             let value = "A & B < C > D"
-            let xml: XML = "<data>\(value)</data>"
+            let xml: XML = try "<data>\(value)</data>"
             #expect(String(xml) == "A & B < C > D")
+        }
+
+        @Test(arguments: ["\"", "'", "]]>", "<\u{338}", "&\u{301}", "a\rb", "a\nb", "a\tb", "\r\n", " a  b ", "\u{85}", "\u{FFFD}", "&amp;", "😀"])
+        func `An interpolated value is read back the same from text and from an attribute`(_ value: String) throws {
+            let xml: XML = try "<a k=\"\(value)\" l='\(value)'>\(value)</a>"
+
+            #expect(xml.attributes["k"] == value)
+            #expect(xml.attributes["l"] == value)
+            #expect(String(xml) == value)
+        }
+
+        @Test(arguments: [("a\u{0}", "U+0"), ("\u{1F}", "U+1F"), ("\u{FFFE}", "U+FFFE")])
+        func `A value with a character that XML does not hold is refused`(_ value: String, name: String) {
+            #expect(throws: XML.Error.encoding("\(name) is not an XML character")) {
+                let _: XML = try "<a>\(value)</a>"
+            }
+        }
+
+        @Test(.timeLimit(.minutes(1)))
+        func `A literal that is not one whole element stops the program`() async {
+            await #expect(processExitsWith: .failure) {
+                let _: XML = "<a>"
+            }
+            await #expect(processExitsWith: .failure) {
+                let name = "a b"
+                let _: XML = try "<\(name)></\(name)>"
+            }
         }
     }
 }
@@ -234,6 +263,9 @@ extension XML.Test {
             let error = XML.Error.typeMismatch(expected: "integer", got: "x")
 
             #expect(String(describing: error) == "XML type mismatch: expected integer, got x")
+            #expect(String(describing: XML.Error.encoding("U+0")) == "XML encoding error: U+0")
+            #expect(String(describing: XML.Error.depth(limit: 3)) == "XML depth limit (3) exceeded")
+            #expect(String(describing: XML.Error.empty) == "Empty XML input")
         }
 
         @Test
