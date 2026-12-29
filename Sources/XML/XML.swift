@@ -2,7 +2,7 @@ internal import Array
 internal import Buffer_Linear
 internal import Buffer_Sharing
 public import Ordinal
-import W3C_XML
+public import W3C_XML
 
 @dynamicMemberLookup
 public struct XML: Sendable, Hashable {
@@ -33,12 +33,12 @@ extension XML {
 extension XML {
 
     @inlinable
-    public static func element(_ name: String) -> XML {
+    public static func element(_ name: W3C.XML.Name) -> XML {
         XML(W3C.XML.Element(name: name))
     }
 
     @inlinable
-    public static func element(_ name: String, text: String) -> XML {
+    public static func element(_ name: W3C.XML.Name, text: String) -> XML {
         XML(
             W3C.XML.Element(
                 name: name,
@@ -48,7 +48,7 @@ extension XML {
     }
 
     @inlinable
-    public static func element(_ name: String, children: [XML]) -> XML {
+    public static func element(_ name: W3C.XML.Name, children: [XML]) -> XML {
         XML(
             W3C.XML.Element(
                 name: name,
@@ -59,7 +59,7 @@ extension XML {
 
     @inlinable
     public static func element(
-        _ name: Swift.String,
+        _ name: W3C.XML.Name,
         attributes: [Attribute],
         children: [XML] = []
     ) -> XML {
@@ -166,7 +166,11 @@ extension XML {
 
 extension XML: CustomStringConvertible {
     public var description: String {
-        serialize()
+        do throws(XML.Error) {
+            return try serialize()
+        } catch {
+            return ""
+        }
     }
 }
 

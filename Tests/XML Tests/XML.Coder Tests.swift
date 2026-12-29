@@ -50,7 +50,7 @@ struct `XML.Coder Tests` {
         let grant = Grant(kind: .user, name: "a & b", tags: ["x", "y"], parts: [1, 2], labels: ["b": false, "a": true])
         let xml = try grant.xml(as: Self.root)
         #expect(
-            xml.serialize()
+            try xml.serialize()
                 == """
                 <Grant xmlns="http://example.com/doc/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="CanonicalUser">\
                 <Name>a &amp; b</Name><TagSet><Tag>x</Tag><Tag>y</Tag></TagSet><Part>1</Part><Part>2</Part>\
@@ -93,14 +93,14 @@ struct `XML.Coder Tests` {
     func `A dictionary names its elements by its keys`() throws {
         let coder = XML.Coder.dictionary(Int.markup)
         let xml = try coder.element(["b": 2, "a": 1], as: "counts")
-        #expect(xml.serialize() == "<counts><a>1</a><b>2</b></counts>")
+        #expect(try xml.serialize() == "<counts><a>1</a><b>2</b></counts>")
         #expect(try coder.read(xml) == ["a": 1, "b": 2])
     }
 
     @Test
     func `An element that is kept as it is takes the name it is written under`() throws {
         let xml = try XML.markup.element(XML.parse("<a k=\"v\">x<b/></a>").root, as: "c")
-        #expect(xml.serialize() == "<c k=\"v\">x<b/></c>")
+        #expect(try xml.serialize() == "<c k=\"v\">x<b/></c>")
     }
 
     @Test
@@ -133,7 +133,7 @@ struct `XML.Coder Tests` {
         var xml = XML.element("r")
         try first.write(1, into: &xml)
         try second.write(2, into: &xml)
-        #expect(xml.serialize() == "<r><outer><a>1</a><b>2</b></outer></r>")
+        #expect(try xml.serialize() == "<r><outer><a>1</a><b>2</b></outer></r>")
         #expect(try second.required(in: xml) == 2)
         #expect(try second.optional(in: "<r><outer/></r>") == nil)
         #expect(try second.optional(in: "<r/>") == nil)
@@ -146,7 +146,7 @@ struct `XML.Coder Tests` {
         var xml = XML.element("price")
         try text.write(1.5, into: &xml)
         try unit.write("EUR", into: &xml)
-        #expect(xml.serialize() == "<price unit=\"EUR\">1.5</price>")
+        #expect(try xml.serialize() == "<price unit=\"EUR\">1.5</price>")
         #expect(try text.required(in: xml) == 1.5)
         #expect(throws: XML.Error.self) { try text.required(in: "<price/>") }
     }
@@ -155,8 +155,55 @@ struct `XML.Coder Tests` {
     func `A coder of one member reads and writes that member alone`() throws {
         let coder = XML.Coder(XML.Member(XML.Tag("b", prefix: "p", namespace: "urn:x"), Int.markup))
         let xml = try coder.element(3, as: "a")
-        #expect(xml.serialize() == "<a><p:b xmlns:p=\"urn:x\">3</p:b></a>")
+        #expect(try xml.serialize() == "<a><p:b xmlns:p=\"urn:x\">3</p:b></a>")
         #expect(try coder.read(xml) == 3)
-        #expect(XML(XML.Tag("a")).serialize() == "<a/>")
+        #expect(try XML(XML.Tag("a")).serialize() == "<a/>")
+    }
+
+    @Test(arguments: ["x><evil/><x", "a b", "", "1a", "p:a", "a:"])
+    func `A dictionary key that is not an XML name is refused`(key: String) {
+        let coder = XML.Coder.dictionary(String.markup)
+        #expect(throws: XML.Error.self) { try coder.element([key: "v"], as: "a") }
+    }
+
+    @Test
+    func `A text and an attribute holding U+0001 are refused on writing`() throws {
+        let text = try XML.Coder.dictionary(String.markup).element(["k": "\u{1}"], as: "a")
+        #expect(throws: XML.Error.write(.character("\u{1}"))) { try text.serialize() }
+        #expect(String(describing: text) == "")
+
+        let attribute = XML.element("a", attributes: [XML.Attribute(name: "k", value: "\u{1}")])
+        #expect(throws: XML.Error.write(.character("\u{1}"))) { try attribute.serialize.bytes() }
+        #expect(throws: XML.Error.write(.character("\u{1}"))) { try XML.Document(root: attribute).serialize() }
+    }
+
+    @Test
+    func `Random keys and values read back equal or are refused`() throws {
+        let alphabet = ["a", "Z", "_", ":", "-", ".", "1", " ", "\t", "\n", "\r", "<", ">", "&", "\"", "'", "/", "=", "]", "é", "\u{1}"]
+        let coder = XML.Coder.dictionary(String.markup)
+        var written = 0
+        var state: UInt64 = 0x5EED
+        func random() -> String {
+            var text = ""
+            state = state &* 6_364_136_223_846_793_005 &+ 1
+            for _ in 0..<Int((state >> 32) % 6) {
+                state = state &* 6_364_136_223_846_793_005 &+ 1
+                text += alphabet[Int((state >> 32) % UInt64(alphabet.count))]
+            }
+            return text
+        }
+        for _ in 0..<5_000 {
+            let entries = [random(): random()]
+            let bytes: [UInt8]
+            do throws(XML.Error) {
+                bytes = try coder.element(entries, as: "r").serialize.bytes()
+            } catch {
+                continue
+            }
+            written += 1
+            let read = try coder.read(XML.parse(bytes).root)
+            #expect(read == entries)
+        }
+        #expect(written > 100)
     }
 }

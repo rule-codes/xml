@@ -30,7 +30,7 @@ extension XML.Member {
             absent: { () throws(XML.Error) in throw .attributeNotFound(name: tag.name.qualified) },
             find: { (xml: XML) throws(XML.Error) in
                 guard let text = xml.raw.attribute(tag.name.qualified) ?? xml.raw.attribute(local: tag.name.local) else { return nil }
-                return try coder.read(XML.element(tag.name.local, text: text))
+                return try coder.read(XML.element(tag.name, text: text))
             },
             put: { (value: Value, xml: inout XML) throws(XML.Error) in
                 let text = String(try coder.element(value, as: tag))

@@ -95,7 +95,13 @@ extension XML.Coder {
             },
             write: { (entries: Output, xml: inout XML) throws(XML.Error) in
                 for (key, entry) in entries.sorted(by: { $0.key < $1.key }) {
-                    xml.append(try value.element(entry, as: XML.Tag(key)))
+                    let name: W3C.XML.Name
+                    do throws(W3C.XML.Name.Error) {
+                        name = try W3C.XML.Name(local: key)
+                    } catch {
+                        throw .name(error)
+                    }
+                    xml.append(try value.element(entry, as: XML.Tag(name)))
                 }
             }
         )

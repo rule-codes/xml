@@ -41,7 +41,7 @@ extension XML.StringInterpolation {
 
     @inlinable
     public mutating func appendInterpolation(_ value: String) throws(XML.Error) {
-        if let scalar = Self.refused(in: value) {
+        if let scalar = W3C.XML.refused(in: value) {
             throw .encoding("U+\(String(scalar.value, radix: 16, uppercase: true)) is not an XML character")
         }
         var rest = value.utf8[...]
@@ -68,10 +68,6 @@ extension XML.StringInterpolation {
         }
     }
 
-    @usableFromInline
-    static func refused(in value: String) -> Unicode.Scalar? {
-        value.unicodeScalars.first { !W3C.XML.isChar($0) }
-    }
 }
 
 extension XML.StringInterpolation: Swift.Sendable {}

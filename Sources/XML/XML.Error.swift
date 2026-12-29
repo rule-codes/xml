@@ -1,4 +1,4 @@
-import W3C_XML
+public import W3C_XML
 
 extension XML {
 
@@ -7,6 +7,10 @@ extension XML {
         case syntax(message: String, line: Int, column: Int)
 
         case encoding(String)
+
+        case name(W3C.XML.Name.Error)
+
+        case write(W3C.XML.Encode.Error)
 
         case depth(limit: Int)
 
@@ -28,6 +32,12 @@ extension XML.Error: CustomStringConvertible {
 
         case .encoding(let message):
             return "XML encoding error: \(message)"
+
+        case .name(let error):
+            return "XML name error: \(error)"
+
+        case .write(let error):
+            return "XML write error: \(error)"
 
         case .depth(let limit):
             return "XML depth limit (\(limit)) exceeded"

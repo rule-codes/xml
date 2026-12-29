@@ -52,6 +52,10 @@ extension XML.Document {
 
 extension XML.Document: CustomStringConvertible {
     public var description: String {
-        serialize()
+        do throws(XML.Error) {
+            return try serialize()
+        } catch {
+            return ""
+        }
     }
 }

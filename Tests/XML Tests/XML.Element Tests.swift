@@ -3,7 +3,7 @@ import Testing
 @testable import XML
 
 @Test
-func `element construction preserves and escapes ordered attributes`() {
+func `element construction preserves and escapes ordered attributes`() throws {
     let xml = XML.element(
         "FileRef",
         attributes: [
@@ -12,5 +12,5 @@ func `element construction preserves and escapes ordered attributes`() {
         ]
     )
 
-    #expect(xml.serialize() == "<FileRef location=\"group:a&amp;b\" kind=\"package\"/>")
+    #expect(try xml.serialize() == "<FileRef location=\"group:a&amp;b\" kind=\"package\"/>")
 }

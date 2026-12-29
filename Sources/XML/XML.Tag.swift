@@ -9,9 +9,13 @@ extension XML {
 
         public var namespace: IETF.RFC.`3987`.IRI?
 
-        public init(_ local: String, prefix: String? = nil, namespace: IETF.RFC.`3987`.IRI? = nil) {
-            self.name = W3C.XML.Name(local: local, prefix: prefix)
+        public init(_ name: W3C.XML.Name, namespace: IETF.RFC.`3987`.IRI? = nil) {
+            self.name = name
             self.namespace = namespace
+        }
+
+        public init(_ local: StaticString, prefix: StaticString, namespace: IETF.RFC.`3987`.IRI? = nil) {
+            self.init(W3C.XML.Name(stringLiteral: "\(prefix):\(local)"), namespace: namespace)
         }
     }
 }
@@ -19,7 +23,7 @@ extension XML {
 extension XML.Tag: ExpressibleByStringLiteral {
 
     public init(stringLiteral text: String) {
-        self.init(text)
+        self.init(W3C.XML.Name(stringLiteral: text))
     }
 }
 
