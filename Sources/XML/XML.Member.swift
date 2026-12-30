@@ -4,7 +4,7 @@ extension XML {
 
     public struct Member<Value>: Sendable {
 
-        private let absent: @Sendable () throws(XML.Error) -> Value
+        private let absent: @Sendable (XML) throws(XML.Error) -> Value
 
         private let find: @Sendable (XML) throws(XML.Error) -> Value?
 
@@ -16,7 +16,7 @@ extension XML.Member {
 
     public init(_ tag: XML.Tag, _ coder: XML.Coder<Value>) {
         self.init(
-            absent: { () throws(XML.Error) in throw .elementNotFound(name: tag.name.qualified) },
+            absent: { (_: XML) throws(XML.Error) in throw .elementNotFound(name: tag.name.qualified) },
             find: { (xml: XML) throws(XML.Error) in
                 guard let child = xml.raw.child(tag.name.local) else { return nil }
                 return try coder.read(XML(child))
@@ -27,7 +27,7 @@ extension XML.Member {
 
     public init(attribute tag: XML.Tag, _ coder: XML.Coder<Value>) {
         self.init(
-            absent: { () throws(XML.Error) in throw .attributeNotFound(name: tag.name.qualified) },
+            absent: { (_: XML) throws(XML.Error) in throw .attributeNotFound(name: tag.name.qualified) },
             find: { (xml: XML) throws(XML.Error) in
                 guard let text = xml.raw.attribute(tag.name.qualified) ?? xml.raw.attribute(local: tag.name.local) else { return nil }
                 return try coder.read(XML.element(tag.name, text: text))
@@ -41,17 +41,13 @@ extension XML.Member {
     }
 
     public init(text coder: XML.Coder<Value>) {
-        self.init(
-            absent: { () throws(XML.Error) in try coder.read(XML.element("text")) },
-            find: { (xml: XML) throws(XML.Error) in try coder.read(xml) },
-            put: { (value: Value, xml: inout XML) throws(XML.Error) in try coder.write(value, &xml) }
-        )
+        self.init(absent: coder.read, find: coder.read, put: coder.write)
     }
 
     public init(_ tag: XML.Tag, _ coder: XML.Coder<Value>, within outer: XML.Tag) {
         let member = XML.Member(tag, coder)
         self.init(
-            absent: { () throws(XML.Error) in try member.absent() },
+            absent: member.absent,
             find: { (xml: XML) throws(XML.Error) in
                 guard let element = xml.raw.child(outer.name.local) else { return nil }
                 return try member.find(XML(element))
@@ -68,7 +64,7 @@ extension XML.Member {
 
     public init<Element>(each tag: XML.Tag, _ coder: XML.Coder<Element>) where Value == [Element] {
         self.init(
-            absent: { [] },
+            absent: { _ in [] },
             find: { (xml: XML) throws(XML.Error) in
                 let children = xml.raw.children(tag.name.local)
                 guard !children.isEmpty else { return nil }
@@ -89,7 +85,7 @@ extension XML.Member {
         let keys = XML.Member<String>(key, String.markup)
         let values = XML.Member<Entry>(value, coder)
         self.init(
-            absent: { [:] },
+            absent: { _ in [:] },
             find: { (xml: XML) throws(XML.Error) in
                 let children = xml.raw.children(tag.name.local)
                 guard !children.isEmpty else { return nil }
@@ -114,7 +110,7 @@ extension XML.Member {
     public func optional(in xml: XML) throws(XML.Error) -> Value? { try find(xml) }
 
     public func required(in xml: XML) throws(XML.Error) -> Value {
-        guard let value = try find(xml) else { return try absent() }
+        guard let value = try find(xml) else { return try absent(xml) }
         return value
     }
 
