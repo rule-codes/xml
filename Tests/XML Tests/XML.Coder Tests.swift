@@ -98,6 +98,17 @@ struct `XML.Coder Tests` {
     }
 
     @Test
+    func `A dictionary beside stated elements leaves those alone`() throws {
+        let coder = XML.Coder.dictionary(Int.markup, besides: ["name"])
+        let xml = try XML.parse("<part><name>bolt</name><width>4</width></part>").root
+        #expect(try coder.read(xml) == ["width": 4])
+        #expect(try coder.element(["width": 4], as: "part").serialize() == "<part><width>4</width></part>")
+        #expect(throws: XML.Error.typeMismatch(expected: "an element without a member of its own", got: "name")) {
+            try coder.element(["name": 1], as: "part")
+        }
+    }
+
+    @Test
     func `An element that is kept as it is takes the name it is written under`() throws {
         let xml = try XML.markup.element(XML.parse("<a k=\"v\">x<b/></a>").root, as: "c")
         #expect(try xml.serialize() == "<c k=\"v\">x<b/></c>")

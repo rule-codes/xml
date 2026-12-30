@@ -86,15 +86,16 @@ extension XML.Coder {
         )
     }
 
-    public static func dictionary<Value>(_ value: XML.Coder<Value>) -> Self where Output == [String: Value] {
+    public static func dictionary<Value>(_ value: XML.Coder<Value>, besides stated: Set<String> = []) -> Self where Output == [String: Value] {
         .init(
             read: { (xml: XML) throws(XML.Error) in
                 var entries: [String: Value] = [:]
-                for child in xml.children() { entries[child.element.name] = try value.read(child) }
+                for child in xml.children() where !stated.contains(child.element.name) { entries[child.element.name] = try value.read(child) }
                 return entries
             },
             write: { (entries: Output, xml: inout XML) throws(XML.Error) in
                 for (key, entry) in entries.sorted(by: { $0.key < $1.key }) {
+                    guard !stated.contains(key) else { throw .typeMismatch(expected: "an element without a member of its own", got: key) }
                     let name: W3C.XML.Name
                     do throws(W3C.XML.Name.Error) {
                         name = try W3C.XML.Name(local: key)
