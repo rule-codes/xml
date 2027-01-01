@@ -181,7 +181,7 @@ struct `XML.Coder Tests` {
     func `A text and an attribute holding U+0001 are refused on writing`() throws {
         let text = try XML.Coder.dictionary(String.markup).element(["k": "\u{1}"], as: "a")
         #expect(throws: XML.Error.write(.character("\u{1}"))) { try text.serialize() }
-        #expect(String(describing: text) == "")
+        #expect(String(describing: text).isEmpty)
 
         let attribute = XML.element("a", attributes: [XML.Attribute(name: "k", value: "\u{1}")])
         #expect(throws: XML.Error.write(.character("\u{1}"))) { try attribute.serialize.bytes() }
