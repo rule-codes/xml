@@ -26,6 +26,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/stream", branch: "main"),
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
+        .package(url: "https://github.com/rule-codes/standard-library-extensions", branch: "main"),
     ],
     targets: [
         .target(
@@ -47,6 +48,7 @@ let package = Package(
             dependencies: [
                 .target(name: "XML"),
                 .product(name: "Stream Test Support", package: "stream"),
+                .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
         ),
     ],

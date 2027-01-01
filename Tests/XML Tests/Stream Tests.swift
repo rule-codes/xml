@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Stream_Test_Support
 import Testing
 
@@ -22,7 +23,7 @@ private func failure(_ text: String) -> XML.Error {
     preconditionFailure("\(text) parsed")
 }
 
-@Suite(.timeLimit(.minutes(1)))
+@Suite(.hang)
 struct `Stream Tests` {
     @Suite struct Unit {}
     @Suite struct `Edge Case` {}

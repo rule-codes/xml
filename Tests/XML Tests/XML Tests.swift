@@ -1,3 +1,4 @@
+import Standard_Library_Extensions_Test_Support
 import Testing
 
 @testable import XML
@@ -204,7 +205,7 @@ extension XML.Test {
             }
         }
 
-        @Test(.timeLimit(.minutes(1)))
+        @Test(.hang)
         func `A literal that is not one whole element stops the program`() async {
             await #expect(processExitsWith: .failure) {
                 let _: XML = "<a>"
