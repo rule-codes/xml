@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v27),
     ],
     products: [
-        .library(name: "XML", targets: ["XML"])
+        .library(name: "XML", targets: ["XML"]),
+        .library(name: "XML Test Support", targets: ["XML Test Support"]),
     ],
     dependencies: [
         .package(
@@ -43,10 +44,18 @@ let package = Package(
                 .product(name: "Ordinal", package: "ordinal"),
             ]
         ),
+        .target(
+            name: "XML Test Support",
+            dependencies: [
+                .target(name: "XML")
+            ],
+            path: "Tests/Support"
+        ),
         .testTarget(
             name: "XML Tests",
             dependencies: [
                 .target(name: "XML"),
+                .target(name: "XML Test Support"),
                 .product(name: "Stream Test Support", package: "stream"),
                 .product(name: "Standard Library Extensions Test Support", package: "standard-library-extensions"),
             ]
